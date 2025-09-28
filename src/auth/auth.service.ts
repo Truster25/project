@@ -8,7 +8,8 @@ import { User } from './entities/user.entity';
 @Injectable()
 export class AuthService {
   constructor(
-    @InjectRepository(User) private userRepository: Repository<User>,
+    @InjectRepository(User)
+    private userRepository: Repository<User>,
     private jwtService: JwtService,
   ) {}
 
@@ -19,11 +20,12 @@ export class AuthService {
     }
     const hashedPassword = await bcrypt.hash(password, 10);
     const newUser = this.userRepository.create({
+      username,       // include username
       email,
       password: hashedPassword,
     });
     await this.userRepository.save(newUser);
-    return { message: 'User registered successfully' };
+    return { id: newUser.id, username: newUser.username, email: newUser.email, message: 'User registered successfully' };
   }
 
   async login(email: string, password: string) {
@@ -35,7 +37,7 @@ export class AuthService {
     if (!isPasswordValid) {
       throw new UnauthorizedException('Invalid credentials');
     }
-    const payload = { email: user.email, sub: user.id };
+    const payload = { email: user.email, role: user.role, sub: user.id };
     return {
       access_token: this.jwtService.sign(payload),
     };
